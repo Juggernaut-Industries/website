@@ -1,5 +1,4 @@
-'use client';
-
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { ScrollReveal } from '@/components/animations/scroll-reveal';
 
@@ -8,6 +7,7 @@ interface HSEPolicySectionProps {
 }
 
 export function HSEPolicySection({ className }: HSEPolicySectionProps) {
+  const t = useTranslations('HseSection');
   return (
     <section
       className={cn(
@@ -32,34 +32,26 @@ export function HSEPolicySection({ className }: HSEPolicySectionProps) {
             <ScrollReveal animation="fadeUp">
               <span className="inline-flex items-center gap-2 font-heading text-xs tracking-[0.2em] uppercase text-industrial-gold mb-2">
                 <span className="w-8 h-px bg-industrial-gold" />
-                Our Values
+                {t('values')}
               </span>
             </ScrollReveal>
             <ScrollReveal animation="fadeUp" delay={0.1}>
               <h2 className="font-display text-3xl md:text-4xl font-light leading-[2.5rem] mb-0">
-                HEALTH SAFETY & ENVIRONMENT
+                {t('title')}
               </h2>
             </ScrollReveal>
           </div>
 
           <ScrollReveal animation="fadeUp" delay={0.1}>
-            <p className="text-light-gray text-left text-lg max-w-2xl leading-relaxed">
-              Safety is not a policy at Juggernaut it is a
-              culture. Our HSE management system is built
-              on global best practices, continuous staff
-              training, and strict regulatory compliance.
-              Across thousands of operational hours and
-              multiple active sites, we have maintained a
-              record free of major incidents and that is a
-              standard we protect on every project we take
-              on. Our people go home safe.
+            <p className="text-light-gray text-start text-lg max-w-2xl leading-relaxed">
+              {t('description')}
             </p>
           </ScrollReveal>
         </div>
 
         {/* Feature points */}
         {/* <ScrollReveal animation="fadeUp" delay={0.2}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8 text-left max-w-xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8 text-start max-w-xl mx-auto">
               <div className="flex items-start gap-4">
                 <div className="p-3 rounded-lg bg-steel-blue/20 text-industrial-gold">
                   <ShieldCheck className="w-6 h-6" />

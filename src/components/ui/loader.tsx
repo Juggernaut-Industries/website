@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { listKey } from '@/lib/list-key';
@@ -129,6 +130,7 @@ export function Loader({ size = 'md', variant = 'default', text, className }: Lo
 
 // Full page loader with branding
 export function PageLoader() {
+  const t = useTranslations('Loader');
   return (
     <div className="fixed inset-0 z-[100] bg-deep-navy flex flex-col items-center justify-center">
       {/* Background Pattern */}
@@ -197,7 +199,7 @@ export function PageLoader() {
         transition={{ duration: 1.5, repeat: Infinity }}
       >
         <span className="font-heading text-xs tracking-[0.15em] uppercase text-light-gray">
-          Loading
+          {t('loading')}
         </span>
         <motion.span
           className="flex gap-1"

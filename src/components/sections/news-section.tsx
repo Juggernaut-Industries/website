@@ -1,11 +1,9 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { NewsCard } from '@/components/ui/news-card';
 import { ScrollReveal } from '@/components/animations/scroll-reveal';
-import { getLatestNews, featuredNews } from '@/config/news';
+import { getNewsArticles } from '@/config/news';
 import { ArrowRight } from 'lucide-react';
 
 interface NewsSectionProps {
@@ -15,10 +13,12 @@ interface NewsSectionProps {
 }
 
 export function NewsSection({ className, limit = 3, showFeatured = true }: NewsSectionProps) {
-  // Get news articles - either featured or latest
+  const t = useTranslations('NewsSection');
+  const articles = getNewsArticles(useTranslations('NewsData'));
+  const featuredNews = articles.filter((article) => article.featured);
   const newsToDisplay = showFeatured && featuredNews.length > 0
     ? featuredNews.slice(0, limit)
-    : getLatestNews(limit);
+    : articles.sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, limit);
 
   return (
     <section
@@ -50,13 +50,13 @@ export function NewsSection({ className, limit = 3, showFeatured = true }: NewsS
   <ScrollReveal animation="fadeUp">
                   <span className="inline-flex items-center gap-2 font-heading text-xs tracking-[0.2em] uppercase text-industrial-gold mb-2">
                     <span className="w-8 h-px bg-industrial-gold" />
-                    Latest Updates
+                    {t('updates')}
                   </span>
                 </ScrollReveal>
   
                 <ScrollReveal animation="fadeUp" delay={0.1}>
                   <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-light text-deep-navy leading-[2.5rem] mb-3">
-                    NEWS & INSIGHTS FROM THE FIELD
+                    {t('title')}
                   </h2>
                 </ScrollReveal>
               </div>
@@ -68,8 +68,8 @@ export function NewsSection({ className, limit = 3, showFeatured = true }: NewsS
                 href="/news"
                 className="inline-flex items-center gap-2 px-6 py-3 border border-industrial-gold/50 text-industrial-gold font-heading text-xs tracking-[0.1em] uppercase rounded-xl btn-animated relative z-1 overflow-hidden after:bg-industrial-gold hover:text-near-black transition-colors"
               >
-                View All News
-                <ArrowRight className="w-4 h-4" />
+                {t('viewAll')}
+                <ArrowRight className="rtl:-scale-x-100 w-4 h-4" />
               </Link>
             </ScrollReveal>
           </div>

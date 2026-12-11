@@ -1,11 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
-import { projects } from '@/config/projects';
+import { getProjects } from '@/config/projects';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 
 interface ProjectsCarouselProps {
@@ -13,6 +14,8 @@ interface ProjectsCarouselProps {
 }
 
 export function ProjectsCarousel({ className }: ProjectsCarouselProps) {
+  const t = useTranslations('ProjectCarousel');
+  const projects = getProjects(useTranslations('ProjectData'));
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [direction, setDirection] = useState(0);
@@ -20,12 +23,12 @@ export function ProjectsCarousel({ className }: ProjectsCarouselProps) {
   const nextSlide = useCallback(() => {
     setDirection(1);
     setCurrentSlide((prev) => (prev + 1) % projects.length);
-  }, []);
+  }, [projects.length]);
 
   const prevSlide = useCallback(() => {
     setDirection(-1);
     setCurrentSlide((prev) => (prev - 1 + projects.length) % projects.length);
-  }, []);
+  }, [projects.length]);
 
   const goToSlide = (index: number) => {
     setDirection(index > currentSlide ? 1 : -1);
@@ -158,8 +161,8 @@ export function ProjectsCarousel({ className }: ProjectsCarouselProps) {
                     href={currentProject.href}
                     className="inline-flex items-center gap-2 px-8 py-3.5 bg-industrial-gold text-near-black font-heading text-xs tracking-[0.1em] uppercase rounded-xl btn-animated relative z-1 overflow-hidden after:bg-steel-blue hover:text-off-white transition-colors group"
                   >
-                    Read More
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    {t('readMore')}
+                    <ArrowRight className="rtl:-scale-x-100 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </motion.div>
               </motion.div>
@@ -174,9 +177,9 @@ export function ProjectsCarousel({ className }: ProjectsCarouselProps) {
               <button
                 onClick={prevSlide}
                 className="p-3 border border-white/20 rounded-full text-off-white hover:bg-white/10 hover:border-white/40 transition-all"
-                aria-label="Previous project"
+                aria-label={t('previous')}
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="rtl:-scale-x-100 w-5 h-5" />
               </button>
 
               <div className="flex items-center gap-3">
@@ -205,9 +208,9 @@ export function ProjectsCarousel({ className }: ProjectsCarouselProps) {
               <button
                 onClick={nextSlide}
                 className="p-3 border border-white/20 rounded-full text-off-white hover:bg-white/10 hover:border-white/40 transition-all"
-                aria-label="Next project"
+                aria-label={t('next')}
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="rtl:-scale-x-100 w-5 h-5" />
               </button>
             </div>
           </div>

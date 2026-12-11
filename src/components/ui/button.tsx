@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { forwardRef } from 'react';
 import { motion, HTMLMotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -51,6 +52,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    const t = useTranslations('Button');
     return (
       <motion.button
         ref={ref}
@@ -74,13 +76,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {isLoading ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Loading...</span>
+            <span>{t('loading')}</span>
           </>
         ) : (
           <>
             {children}
             {showArrow && (
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="rtl:-scale-x-100 w-4 h-4 transition-transform group-hover:translate-x-1" />
             )}
           </>
         )}
@@ -140,7 +142,7 @@ export function ButtonLink({
     >
       {children}
       {showArrow && (
-        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+        <ArrowRight className="rtl:-scale-x-100 w-4 h-4 transition-transform group-hover:translate-x-1" />
       )}
     </motion.a>
   );
@@ -183,7 +185,7 @@ export function TextLink({
         <span className="absolute bottom-0 left-0 w-0 h-px bg-current transition-all duration-300 group-hover:w-full" />
       </span>
       {showArrow && (
-        <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+        <ArrowRight className="rtl:-scale-x-100 w-3 h-3 transition-transform group-hover:translate-x-1" />
       )}
     </a>
   );

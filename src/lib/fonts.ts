@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, Montserrat, Nunito_Sans } from 'next/font/google';
+import { Cormorant_Garamond, Montserrat, Noto_Sans_Arabic, Nunito_Sans } from 'next/font/google';
 
 // Display font - For hero headlines, brand name, large display text
 export const cormorantGaramond = Cormorant_Garamond({
@@ -26,3 +26,10 @@ export const nunitoSans = Nunito_Sans({
 
 // Combined font variables for className
 export const fontVariables = `${cormorantGaramond.variable} ${montserrat.variable} ${nunitoSans.variable}`;
+
+export const notoSansArabic = Noto_Sans_Arabic({
+  subsets: ['arabic'],
+  variable: '--font-arabic',
+  display: 'swap',
+  preload: false,
+});

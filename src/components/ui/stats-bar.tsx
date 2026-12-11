@@ -100,7 +100,6 @@ export function StatsBar({
   className,
   variant = 'default',
   animate: shouldAnimate = true,
-  showLines: _showLines = true,
 }: StatsBarProps) {
   const content = (
     <div

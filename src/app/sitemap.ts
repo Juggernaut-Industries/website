@@ -1,122 +1,53 @@
 import type { MetadataRoute } from 'next';
-import { projects } from '@/config/projects';
-import { newsArticles } from '@/config/news';
+import { getTranslations } from 'next-intl/server';
+import { getProjects } from '@/config/projects';
+import { getNewsArticles } from '@/config/news';
+import { getLocalizedUrls } from '@/i18n/metadata';
+import { routing } from '@/i18n/routing';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://juggernautind.com';
+type Entry = Pick<MetadataRoute.Sitemap[number], 'changeFrequency' | 'priority' | 'lastModified'> & {
+  pathname: string;
+};
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/about/our-story`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/about/team`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/services`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/services/mining`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/services/agriculture`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/services/construction`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/services/solar-energy`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/news`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/media/gallery`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/media/videos`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/hse-policy`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/careers`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.7,
-    },
-  ];
+const pages: Entry[] = [
+  { pathname: '/', changeFrequency: 'monthly', priority: 1 },
+  { pathname: '/about', changeFrequency: 'monthly', priority: 0.8 },
+  { pathname: '/about/our-story', changeFrequency: 'yearly', priority: 0.6 },
+  { pathname: '/about/team', changeFrequency: 'monthly', priority: 0.6 },
+  { pathname: '/services', changeFrequency: 'monthly', priority: 0.9 },
+  { pathname: '/projects', changeFrequency: 'monthly', priority: 0.8 },
+  { pathname: '/news', changeFrequency: 'weekly', priority: 0.7 },
+  { pathname: '/media/gallery', changeFrequency: 'monthly', priority: 0.5 },
+  { pathname: '/media/videos', changeFrequency: 'monthly', priority: 0.5 },
+  { pathname: '/hse-policy', changeFrequency: 'yearly', priority: 0.4 },
+  { pathname: '/careers', changeFrequency: 'monthly', priority: 0.6 },
+  { pathname: '/contact', changeFrequency: 'yearly', priority: 0.7 },
+];
 
-  const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
-    url: `${baseUrl}${project.href}`,
-    lastModified: new Date(),
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const locale = routing.defaultLocale;
+  const [projects, news] = await Promise.all([
+    getTranslations({ locale, namespace: 'ProjectData' }),
+    getTranslations({ locale, namespace: 'NewsData' }),
+  ]);
+  const projectPages: Entry[] = getProjects(projects).map(({ href }) => ({
+    pathname: href,
     changeFrequency: 'monthly',
     priority: 0.6,
   }));
-
-  const newsRoutes: MetadataRoute.Sitemap = newsArticles.map((article) => ({
-    url: `${baseUrl}/news/${article.slug}`,
-    lastModified: new Date(),
+  const articles: Entry[] = getNewsArticles(news).map(({ href, date }) => ({
+    pathname: href,
+    lastModified: date,
     changeFrequency: 'weekly',
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...projectRoutes, ...newsRoutes];
+  return [...pages, ...projectPages, ...articles].flatMap(({ pathname, ...entry }) => {
+    const languages = getLocalizedUrls(pathname);
+    return routing.locales.map((locale) => ({
+      ...entry,
+      url: languages[locale],
+      alternates: { languages },
+    }));
+  });
 }

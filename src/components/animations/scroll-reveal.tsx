@@ -2,7 +2,6 @@
 
 import { motion, useInView, Variants } from 'framer-motion';
 import { useRef, ReactNode } from 'react';
-import { cn } from '@/lib/utils';
 import {
   fadeIn,
   fadeInUp,
@@ -61,7 +60,7 @@ export function ScrollReveal({
 
   // Add delay to transition if specified
   const customTransition = {
-    ...((variants.visible as any)?.transition || {}),
+    ...(typeof variants.visible === 'object' ? variants.visible.transition : {}),
     delay,
     ...(duration && { duration }),
   };

@@ -1,4 +1,9 @@
 import nodemailer from 'nodemailer';
+import { getTranslations } from 'next-intl/server';
+import { getDirection, routing, type Locale } from '@/i18n/routing';
+import { getPathname } from '@/i18n/navigation';
+import { siteConfig } from '@/config/site';
+import type { Messages } from '@/i18n/messages';
 
 // Configure Gmail SMTP transporter
 const transporter = nodemailer.createTransport({
@@ -49,13 +54,19 @@ export async function sendEmail(options: SendEmailOptions): Promise<boolean> {
 function buildEmailHtml({
   title,
   body,
+  locale = routing.defaultLocale,
+  tagline = "Building Africa's Future",
+  address = '3 Wiser Estate, Off Regent School Road, Mabushi – Abuja, Nigeria',
 }: {
   title: string;
   body: string;
+  locale?: Locale;
+  tagline?: string;
+  address?: string;
 }): string {
   return `
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${locale}" dir="${getDirection(locale)}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -74,7 +85,7 @@ function buildEmailHtml({
                 JUGGERNAUT INDUSTRIES
               </h1>
               <p style="margin:4px 0 0; font-size:12px; color:#C8A45A; letter-spacing:0.15em; text-transform:uppercase;">
-                Building Africa's Future
+                ${tagline}
               </p>
             </td>
           </tr>
@@ -107,10 +118,10 @@ function buildEmailHtml({
                 Juggernaut Industries Limited
               </p>
               <p style="margin:0; font-size:11px; color:#6B8CA4;">
-                3 Wiser Estate, Off Regent School Road, Mabushi – Abuja, Nigeria
+                ${address}
               </p>
               <p style="margin:4px 0 0; font-size:11px; color:#6B8CA4;">
-                +234 7052440133 &nbsp;|&nbsp; info@juggernautind.com
+                <bdi dir="ltr">+234 7052440133</bdi> &nbsp;|&nbsp; info@juggernautind.com
               </p>
             </td>
           </tr>
@@ -271,61 +282,104 @@ export async function sendCareerApplicationEmail(
   });
 }
 
-/**
- * Send a confirmation email to the user requesting contact
- */
-export async function sendContactConfirmationEmail(email: string, name: string): Promise<boolean> {
+function escapeHtml(value: string) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+async function confirmationTemplate(locale: Locale) {
+  const [t, site] = await Promise.all([
+    getTranslations({ locale, namespace: 'Email' }),
+    getTranslations({ locale, namespace: 'SiteData' }),
+  ]);
+
+  return {
+    t,
+    html: (title: string, body: string) => buildEmailHtml({
+      title,
+      body,
+      locale,
+      tagline: t('tagline'),
+      address: site('fullAddress'),
+    }),
+  };
+}
+
+export async function sendContactConfirmationEmail(email: string, name: string, locale: Locale): Promise<boolean> {
+  const { t, html } = await confirmationTemplate(locale);
+  const link = (pathname: string, text: string) => {
+    const url = new URL(getPathname({ href: pathname, locale }), siteConfig.url);
+    return `<a href="${url.href}" style="color:#C8A45A;">${text}</a>`;
+  };
   const body = `
-    <p>Dear ${name},</p>
-    <p>Thank you for reaching out to Juggernaut Industries Limited.</p>
-    <p>We have received your inquiry and our team is currently reviewing it. One of our representatives will get back to you shortly.</p>
-    <p>In the meantime, feel free to explore <a href="https://juggernautind.com/services" style="color:#C8A45A;">our services</a> and <a href="https://juggernautind.com/projects" style="color:#C8A45A;">our projects</a>.</p>
-    <p>Best regards,<br>The Juggernaut Industries Team</p>
+    <p>${escapeHtml(t('greeting', { name }))}</p>
+    <p>${t('contactThankYou')}</p>
+    <p>${t('contactReview')}</p>
+    <p>${t.markup('contactExplore', {
+      services: (text) => link('/services', text),
+      projects: (text) => link('/projects', text),
+    })}</p>
+    <p>${t('regards')}<br>${t('team')}</p>
   `;
 
   return sendEmail({
     to: email,
-    subject: 'Thank you for contacting Juggernaut Industries',
-    html: buildEmailHtml({ title: 'We Have Received Your Inquiry', body }),
+    subject: t('contactSubject'),
+    html: html(t('contactTitle'), body),
   });
 }
 
-/**
- * Send a confirmation email to the career applicant
- */
-export async function sendCareerConfirmationEmail(email: string, firstName: string, position: string): Promise<boolean> {
+const positionKeys = new Map<string, keyof Messages['Careers']>([
+  ['mining-engineer', 'miningEngineer'],
+  ['agricultural-specialist', 'agriculturalSpecialist'],
+  ['project-manager', 'projectManager'],
+  ['solar-technician', 'renewableTechnician'],
+  ['other', 'other'],
+]);
+
+export async function sendCareerConfirmationEmail(
+  email: string,
+  firstName: string,
+  position: string,
+  locale: Locale,
+): Promise<boolean> {
+  const [{ t, html }, careers] = await Promise.all([
+    confirmationTemplate(locale),
+    getTranslations({ locale, namespace: 'Careers' }),
+  ]);
+  const key = positionKeys.get(position);
+  const positionLabel = key ? careers(key) : position;
   const body = `
-    <p>Dear ${firstName},</p>
-    <p>Thank you for applying for the <strong>${position}</strong> position at Juggernaut Industries Limited.</p>
-    <p>We have successfully received your application. Our recruitment team will review your profile and qualifications to see if they match our current needs. If your application is shortlisted, we will contact you regarding the next steps in the hiring process.</p>
-    <p>We appreciate your interest in joining our team and wish you the best in your career pursuits.</p>
-    <p>Best regards,<br>The Juggernaut Industries Recruitment Team</p>
+    <p>${escapeHtml(t('greeting', { name: firstName }))}</p>
+    <p>${t.markup('careerThankYou', {
+      position: (text) => `<strong>${escapeHtml(text)}</strong>`,
+      positionLabel,
+    })}</p>
+    <p>${t('careerReview')}</p>
+    <p>${t('careerClosing')}</p>
+    <p>${t('regards')}<br>${t('recruitingTeam')}</p>
   `;
 
   return sendEmail({
     to: email,
-    subject: `Application Received: ${position} at Juggernaut Industries`,
-    html: buildEmailHtml({ title: 'Application Received', body }),
+    subject: t('careerSubject', { position: positionLabel }),
+    html: html(t('careerTitle'), body),
   });
 }
 
-/**
- * Send a newsletter subscription confirmation and admin notification
- */
-export async function sendNewsletterSubscriptionEmail(email: string): Promise<boolean> {
-  // 1. Send confirmation to subscriber
+export async function sendNewsletterSubscriptionEmail(email: string, locale: Locale): Promise<boolean> {
+  const { t, html } = await confirmationTemplate(locale);
   const subscriberBody = `
-    <p>Dear Subscriber,</p>
-    <p>Thank you for subscribing to the Juggernaut Industries newsletter!</p>
-    <p>You'll now be among the first to receive updates on our latest projects, industry insights, and company news.</p>
-    <p>If you didn't mean to subscribe, you can ignore this email or contact us to be removed from the list.</p>
-    <p>Best regards,<br>The Juggernaut Industries Team</p>
+    <p>${t('newsletterGreeting')}</p>
+    <p>${t('newsletterThankYou')}</p>
+    <p>${t('newsletterUpdates')}</p>
+    <p>${t('newsletterRemoval')}</p>
+    <p>${t('regards')}<br>${t('team')}</p>
   `;
 
   const subscriberSent = await sendEmail({
     to: email,
-    subject: 'Welcome to Juggernaut Industries Newsletter',
-    html: buildEmailHtml({ title: 'Subscription Confirmed', body: subscriberBody }),
+    subject: t('newsletterSubject'),
+    html: html(t('newsletterTitle'), subscriberBody),
   });
 
   // 2. Send notification to admin

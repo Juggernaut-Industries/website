@@ -1,9 +1,11 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Plus, ChevronRight } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import { GoldDot } from './gold-dot';
 
 interface AccordionItem {
@@ -36,7 +38,7 @@ const indicatorVariants = {
       animate={{ rotate: isOpen ? 90 : 0 }}
       transition={{ duration: 0.2 }}
     >
-      <ChevronRight className="w-4 h-4 text-industrial-gold" />
+      <ChevronRight className="rtl:-scale-x-100 w-4 h-4 text-industrial-gold" />
     </motion.div>
   ),
 };
@@ -73,7 +75,7 @@ export function AccordionList({
               onClick={() => toggleItem(item.id)}
               className={cn(
                 'w-full flex items-center justify-between py-4 px-2',
-                'text-left transition-colors duration-200',
+                'text-start transition-colors duration-200',
                 'hover:bg-white/5 rounded-sm',
                 'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-industrial-gold'
               )}
@@ -112,7 +114,7 @@ export function AccordionList({
                   }}
                   className="overflow-hidden"
                 >
-                  <div className="px-2 pb-4 pl-6">
+                  <div className="px-2 pb-4 ps-6">
                     <p className="text-body-sm text-mid-gray">{item.content}</p>
                   </div>
                 </motion.div>
@@ -142,6 +144,7 @@ interface ServiceAccordionProps {
 }
 
 export function ServiceAccordion({ services, className, variant = 'dark' }: ServiceAccordionProps) {
+  const t = useTranslations('Accordion');
   const [activeService, setActiveService] = useState<string | null>(
     services[0]?.id || null
   );
@@ -169,7 +172,7 @@ export function ServiceAccordion({ services, className, variant = 'dark' }: Serv
           >
             <button
               onClick={() => setActiveService(isActive ? null : service.id)}
-              className="w-full flex items-center gap-4 p-4 text-left"
+              className="w-full flex items-center gap-4 p-4 text-start"
             >
               <div
                 className={cn(
@@ -245,13 +248,13 @@ export function ServiceAccordion({ services, className, variant = 'dark' }: Serv
                     )}>
                       {service.description}
                     </p>
-                    <a
+                    <Link
                       href={service.href}
                       className="inline-flex items-center gap-1 text-xs font-heading font-semibold tracking-wider uppercase text-industrial-gold hover:text-[#d4940f] transition-colors"
                     >
-                      Learn More
-                      <ChevronRight className="w-3 h-3" />
-                    </a>
+                      {t('learnMore')}
+                      <ChevronRight className="rtl:-scale-x-100 w-3 h-3" />
+                    </Link>
                   </div>
                 </motion.div>
               )}

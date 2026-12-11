@@ -1,13 +1,13 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
+import { localeHeader } from '@/i18n/routing';
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { ScrollReveal } from '@/components/animations/scroll-reveal';
-import { siteConfig } from '@/config/site';
-import { ArrowRight, Mail, Phone, Loader2, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
 import { contentImages } from '@/assets';
 
 interface CTASectionProps {
@@ -15,6 +15,9 @@ interface CTASectionProps {
 }
 
 export function CTASection({ className }: CTASectionProps) {
+  const t = useTranslations('Cta');
+  const form = useTranslations('Forms');
+  const locale = useLocale();
   const pathname = usePathname();
   const isNewsRoute = pathname === '/news';
   const [email, setEmail] = useState('');
@@ -30,7 +33,7 @@ export function CTASection({ className }: CTASectionProps) {
     try {
       const response = await fetch('/api/send-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', [localeHeader]: locale },
         body: JSON.stringify({ 
           email, 
           formType: 'newsletter' 
@@ -40,13 +43,14 @@ export function CTASection({ className }: CTASectionProps) {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || 'Failed to subscribe');
+        setError(result.error || form('newsletterError'));
+        return;
       }
 
       setIsSuccess(true);
       setEmail('');
-    } catch (err: any) {
-      setError(err.message || 'Something went wrong. Please try again.');
+    } catch {
+      setError(form('newsletterError'));
     } finally {
       setIsLoading(false);
     }
@@ -64,7 +68,7 @@ export function CTASection({ className }: CTASectionProps) {
       <div className="absolute inset-0">
         <Image
           src={contentImages.conference}
-          alt="JIL Conference"
+          alt={t('conferenceImage')}
           fill
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -88,10 +92,10 @@ export function CTASection({ className }: CTASectionProps) {
           <ScrollReveal animation="fadeUp">
             <div className="mb-8">
               <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-light text-off-white leading-tight mb-4">
-                LET&apos;S BUILD SOMETHING GREAT
+                {t('title')}
               </h2>
               <p className="text-light-gray text-lg md:text-xl max-w-2xl mx-auto">
-                Ready to start your next project? Get in touch with our team for a consultation.
+                {t('subtitle')}
               </p>
             </div>
           </ScrollReveal>
@@ -106,10 +110,10 @@ export function CTASection({ className }: CTASectionProps) {
               <div className="bg-steel-blue/10 backdrop-blur-xl border border-white/10 rounded-xl p-8 text-center hover:bg-steel-blue/20 transition-all duration-300 h-full flex flex-col justify-between">
                 <div>
                   <h3 className="font-display text-2xl font-semibold text-off-white mb-3">
-                    Start a Project
+                    {t('startProject')}
                   </h3>
                   <p className="text-light-gray text-sm mb-6">
-                    Let&apos;s discuss your requirements and explore how we can help bring your vision to life.
+                    {t('projectDescription')}
                   </p>
                 </div>
               <div
@@ -119,8 +123,8 @@ export function CTASection({ className }: CTASectionProps) {
                   href="/contact"
                   className="inline-flex items-center gap-2 px-6 py-3 bg-industrial-gold text-near-black font-heading text-xs tracking-[0.1em] uppercase rounded-xl btn-animated relative z-1 overflow-hidden after:bg-steel-blue hover:text-off-white transition-colors"
                 >
-                  Contact Us
-                  <ArrowRight className="w-4 h-4" />
+                  {t('contact')}
+                  <ArrowRight className="rtl:-scale-x-100 w-4 h-4" />
                 </Link>
               </div>
               </div>
@@ -132,33 +136,34 @@ export function CTASection({ className }: CTASectionProps) {
               <div className="bg-steel-blue/10 backdrop-blur-xl border border-white/10 rounded-xl p-8 text-center h-full flex flex-col justify-between">
                 <div>
                   <h3 className="font-display text-2xl font-semibold text-off-white mb-3">
-                    Stay Updated
+                    {t('newsletter')}
                   </h3>
                   <p className="text-light-gray text-sm mb-6">
-                    Subscribe to our newsletter for industry insights, project updates, and company news.
+                    {t('newsletterDescription')}
                   </p>
                 </div>
                 
                 {isSuccess ? (
                   <div className="bg-industrial-gold/10 border border-industrial-gold/20 rounded-xl p-6 flex flex-col items-center justify-center animate-in fade-in zoom-in duration-300">
                     <CheckCircle2 className="w-12 h-12 text-industrial-gold mb-3" />
-                    <p className="text-off-white font-medium">Thanks for subscribing!</p>
-                    <p className="text-light-gray text-xs mt-1">Check your inbox for a confirmation email.</p>
+                    <p className="text-off-white font-medium">{t('subscribed')}</p>
+                    <p className="text-light-gray text-xs mt-1">{t('checkInbox')}</p>
                     <button 
                       onClick={() => setIsSuccess(false)}
                       className="inline-flex items-center gap-2 px-6 py-3 bg-industrial-gold text-near-black font-heading text-xs tracking-[0.1em] uppercase rounded-xl btn-animated relative z-1 overflow-hidden after:bg-steel-blue hover:text-off-white transition-colors"
                     >
-                      Subscribe another email
-                      <ArrowRight className="w-4 h-4" />
+                      {t('subscribeAnother')}
+                      <ArrowRight className="rtl:-scale-x-100 w-4 h-4" />
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={handleSubscribe} className="space-y-3">
                     <input
-                      type="email"
+                      type="email" dir="ltr"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Enter your email"
+                      placeholder={t('emailPlaceholder')}
+                      aria-label={t('emailPlaceholder')}
                       className="input-field w-full"
                       required
                     />
@@ -169,13 +174,13 @@ export function CTASection({ className }: CTASectionProps) {
                     >
                       {isLoading ? (
                         <>
-                          Subscribing...
+                          {t('subscribing')}
                           <Loader2 className="w-5 h-5 animate-spin" />
                         </>
                       ) : (
                         <>
-                          Subscribe
-                          <ArrowRight className="w-5 h-5" />
+                          {t('subscribe')}
+                          <ArrowRight className="rtl:-scale-x-100 w-5 h-5" />
                         </>
                       )}
                     </button>

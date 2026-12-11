@@ -1,4 +1,5 @@
 // Site-wide configuration for Juggernaut Industries Limited
+import type { Translator } from '@/i18n/messages';
 import { contentImages } from '@/assets';
 
 export const siteConfig = {
@@ -32,85 +33,91 @@ export const siteConfig = {
     'To become the preferred company of choice in the hearts and minds of our clients and customers recognized for providing quality and reliable products and services.',
 };
 
-export const navigation = {
-  main: [
-    { label: 'Home', href: '/' },
-    {
-      label: 'About',
-      href: '/about',
-      submenu: [
-        { label: 'Who We Are', href: '/about', description: 'Our company profile and values' },
-        { label: 'Team', href: '/about/team', description: 'Meet our leadership' },
-      ],
-    },
-    {
-      label: 'Services',
-      href: '/services',
-      submenu: [
-        { label: 'Mining & Exploration', href: '/services#mining', description: 'Mineral exploration services' },
-        // { label: 'Agriculture & Agro-Processing', href: '/services/agriculture', description: 'Shea butter processing & export' },
-        { label: 'Construction', href: '/services#construction', description: 'Infrastructure development' },
-        { label: 'Renewable Energy', href: '/services#solar-energy', description: 'Solar & electrification solutions' },
-      ],
-    },
-    { label: 'Projects', href: '/projects' },
-    {
-      label: 'Media',
-      href: '/media/gallery',
-      submenu: [
-        { label: 'Image Gallery', href: '/media/gallery', description: 'Project photos & highlights' },
-        { label: 'Video Gallery', href: '/media/videos', description: 'Video documentation' },
-      ],
-    },
-    { label: 'News', href: '/news' },
-  ],
-  services: [
-    { label: 'Mining & Exploration', href: '/services/mining', icon: 'Pickaxe' },
-    // { label: 'Agriculture & Agro-Processing', href: '/services/agriculture', icon: 'Leaf' },
-    { label: 'Construction', href: '/services/construction', icon: 'Building2' },
-    { label: 'Renewable Energy', href: '/services/solar-energy', icon: 'Sun' },
-  ],
-  footer: {
-    company: [
-      { label: 'About Us', href: '/about' },
-      { label: 'Our Team', href: '/about#team' },
-      { label: 'Careers', href: '/careers' },
-      { label: 'News', href: '/news' },
+export function getNavigation(t: Translator<'SiteData'>) {
+  return {
+    main: [
+      { label: t('home'), href: '/' },
+      {
+        label: t('about'),
+        href: '/about',
+        submenu: [
+          { label: t('whoWeAre'), href: '/about', description: t('aboutSummary') },
+          { label: t('team'), href: '/about/team', description: t('teamSummary') },
+        ],
+      },
+      {
+        label: t('services'),
+        href: '/services',
+        submenu: [
+          { label: t('mining'), href: '/services#mining', description: t('miningSummary') },
+          // { label: 'Agriculture & Agro-Processing', href: '/services/agriculture', description: 'Shea butter processing & export' },
+          { label: t('construction'), href: '/services#construction', description: t('constructionSummary') },
+          { label: t('renewables'), href: '/services#solar-energy', description: t('renewablesSummary') },
+        ],
+      },
+      { label: t('projects'), href: '/projects' },
+      {
+        label: t('media'),
+        href: '/media/gallery',
+        submenu: [
+          { label: t('gallery'), href: '/media/gallery', description: t('gallerySummary') },
+          { label: t('videos'), href: '/media/videos', description: t('videosSummary') },
+        ],
+      },
+      { label: t('news'), href: '/news' },
     ],
     services: [
-      { label: 'Mining & Exploration', href: '/services/mining' },
-      // { label: 'Agriculture & Agro-Processing', href: '/services/agriculture' },
-      { label: 'Construction', href: '/services/construction' },
-      { label: 'Renewable Energy', href: '/services/solar-energy' },
+      { label: t('mining'), href: '/services#mining', icon: 'Pickaxe' },
+      // { label: 'Agriculture & Agro-Processing', href: '/services/agriculture', icon: 'Leaf' },
+      { label: t('construction'), href: '/services#construction', icon: 'Building2' },
+      { label: t('renewables'), href: '/services#solar-energy', icon: 'Sun' },
     ],
-    legal: [
-      { label: 'Privacy Policy', href: '/privacy' },
-      { label: 'Terms of Service', href: '/terms' },
-      { label: 'HSE Policy', href: '/hse-policy' },
-    ],
-  },
-};
+    footer: {
+      company: [
+        { label: t('aboutUs'), href: '/about' },
+        { label: t('ourTeam'), href: '/about/team' },
+        { label: t('careers'), href: '/careers' },
+        { label: t('news'), href: '/news' },
+      ],
+      services: [
+        { label: t('mining'), href: '/services#mining' },
+        // { label: 'Agriculture & Agro-Processing', href: '/services/agriculture' },
+        { label: t('construction'), href: '/services#construction' },
+        { label: t('renewables'), href: '/services#solar-energy' },
+      ],
+      legal: [
+        { label: t('privacy'), href: '/privacy' },
+        { label: t('terms'), href: '/terms' },
+        { label: t('hse'), href: '/hse-policy' },
+      ],
+    },
+  };
+}
 
-export const stats = [
-  { value: 20, suffix: '+', label: 'Years Experience', description: 'Since 2006' },
-  // { value: 5, suffix: '+', label: 'Major Projects', description: 'Government & Private' },
-  { value: 3, suffix: '', label: 'Industry Sectors', description: 'Diversified Services' },
-  { value: 100, suffix: '%', label: 'Nigerian Owned', description: 'Indigenous Company' },
-];
+export function getStats(t: Translator<'SiteData'>) {
+  return [
+    { value: 20, suffix: '+', label: t('yearsExperience'), description: t('since') },
+    // { value: 5, suffix: '+', label: 'Major Projects', description: 'Government & Private' },
+    { value: 3, suffix: '', label: t('sectors'), description: t('diversified') },
+    { value: 100, suffix: '%', label: t('owned'), description: t('localCompany') },
+  ];
+}
 
-export const heroContent = {
-  eyebrow: "Since 2006 • RC 657541 • Abuja, Nigeria",
-  headline: ["JUGGERNAUT", "INDUSTRIES"],
-  tagline: "Mining & Exploration",
-  taglineAccent: "Services",
-  subheadline: "Building Africa's mineral future",
-  description:
-    "Welcome to Juggernaut  Industries LTD (JIL), a leading multidisciplinary company specializing in mining exploration and drilling. We deliver reliable, efficient and high‑quality solutions tailored to each project, combining deep expertise with advanced technology. Our operations are guided by international industry standards, ensuring consistent performance, safety, and excellence across all our services.",
-  cta: {
-    primary: { label: "Learn More", href: "/about" },
-    secondary: { label: "Contact Us", href: "/contact" },
-  },
-};
+export function getHeroContent(t: Translator<'SiteData'>) {
+  return {
+    eyebrow: t('heroEyebrow'),
+    headline: ["JUGGERNAUT", "INDUSTRIES"],
+    tagline: t('mining'),
+    taglineAccent: t('services'),
+    subheadline: "Building Africa's mineral future",
+    description:
+      t('heroDescription'),
+    cta: {
+      primary: { label: t('learnMore'), href: "/about" },
+      secondary: { label: "Contact Us", href: "/contact" },
+    },
+  };
+}
 
 // Hero slides for rotating background and floating card
 export const heroSlides = [
@@ -120,7 +127,7 @@ export const heroSlides = [
     title: 'Mining & Exploration',
     subtitle: 'Core Service',
     description: 'Expert mineral exploration with our own drill rigs, geophysics equipment and in-house laboratory.',
-    link: { label: 'Explore Mining', href: '/services/mining' },
+    link: { label: 'Explore Mining', href: '/services#mining' },
   },
   // {
   //   id: 'agriculture',
@@ -136,7 +143,7 @@ export const heroSlides = [
   //   title: 'Construction',
   //   subtitle: 'Infrastructure',
   //   description: 'Building Nigeria\'s future with quality infrastructure and construction services.',
-  //   link: { label: 'Explore Construction', href: '/services/construction' },
+  //   link: { label: 'Explore Construction', href: '/services#construction' },
   // },
   // {
   //   id: 'solar',
@@ -144,7 +151,7 @@ export const heroSlides = [
   //   title: 'Renewable Energy',
   //   subtitle: 'Solar & Electrification',
   //   description: 'Reliable solar and electrification solutions with a proven track record across Nigeria.',
-  //   link: { label: 'Explore Renewable Energy', href: '/services/solar-energy' },
+  //   link: { label: 'Explore Renewable Energy', href: '/services#solar-energy' },
   // },
 ];
 

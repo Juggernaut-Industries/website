@@ -1,13 +1,12 @@
-'use client';
-
-import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
+import * as motion from 'framer-motion/client';
 import { cn } from '@/lib/utils';
 import { GoldDot } from '@/components/ui/gold-dot';
 import { ServiceAccordion } from '@/components/ui/accordion-list';
 import { ScrollReveal } from '@/components/animations/scroll-reveal';
-import { services } from '@/config/services';
+import { getServices } from '@/config/services';
 import { Pickaxe, Leaf, Building2, Sun, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { listKey } from '@/lib/list-key';
 import { contentImages } from '@/assets';
@@ -25,6 +24,8 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export function ServicesAsymmetric({ className }: ServicesAsymmetricProps) {
+  const t = useTranslations('ServicesSection');
+  const services = getServices(useTranslations('ServiceData'));
   const serviceItems = services.map((service) => ({
     id: service.id,
     title: service.shortTitle,
@@ -54,13 +55,13 @@ export function ServicesAsymmetric({ className }: ServicesAsymmetricProps) {
   <ScrollReveal animation="fadeUp">
                   <span className="inline-flex items-center gap-2 font-heading text-xs tracking-[0.2em] uppercase text-industrial-gold mb-2">
                     <span className="w-8 h-px bg-industrial-gold" />
-                    What We Do
+                    {t('eyebrow')}
                   </span>
                 </ScrollReveal>
   
                 <ScrollReveal animation="fadeUp" delay={0.1}>
                   <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-light text-deep-navy leading-[2.5rem] mb-3">
-                    OUR SERVICES ACROSS INDUSTRIES
+                    {t('title')}
                   </h2>
                 </ScrollReveal>
               </div>
@@ -68,10 +69,7 @@ export function ServicesAsymmetric({ className }: ServicesAsymmetricProps) {
               {/* Description */}
               <ScrollReveal animation="fadeUp" delay={0.1}>
                 <p className="text-steel-blue leading-relaxed">
-                  JIL delivers a comprehensive range of services across Nigeria&apos;s key growth
-                  sectors, including mineral exploration, construction, renewable energy, and
-                  agribusiness. Through a disciplined, client-focused approach, the company
-                  provides integrated solutions tailored to government and private sector clients.
+                  {t('overview')}
                 </p>
               </ScrollReveal>
 
@@ -89,12 +87,10 @@ export function ServicesAsymmetric({ className }: ServicesAsymmetricProps) {
                   <GoldDot size="lg" className="mt-2 flex-shrink-0" />
                   <div>
                     <h4 className="font-heading text-lg font-semibold text-deep-navy mb-2">
-                      Everything You Need, Just Steps Away
+                      {t('consultationTitle')}
                     </h4>
                     <p className="text-steel-blue leading-relaxed">
-                      From initial consultation to project completion, our
-                      comprehensive services cover every aspect of your industrial
-                      needs across Nigeria.
+                      {t('consultationDescription')}
                     </p>
                   </div>
                 </div>
@@ -110,8 +106,8 @@ export function ServicesAsymmetric({ className }: ServicesAsymmetricProps) {
                   href="/contact"
                   className="inline-flex items-center gap-2 px-6 py-3 bg-industrial-gold text-near-black font-heading text-xs tracking-[0.1em] uppercase rounded-xl btn-animated relative z-1 overflow-hidden after:bg-steel-blue hover:text-off-white transition-colors"
                 >
-                  Get In Touch
-                  <ArrowRight className="w-4 h-4" />
+                  {t('contact')}
+                  <ArrowRight className="rtl:-scale-x-100 w-4 h-4" />
                 </Link>
               </motion.div>
             </div>
@@ -121,10 +117,10 @@ export function ServicesAsymmetric({ className }: ServicesAsymmetricProps) {
               <div className="sticky top-24">
                 <div className="grid grid-cols-2 gap-1 aspect-square w-full">
                   {[
-                    { src: contentImages.mining2, label: 'Mining & Exploration' },
-                    { src: contentImages.shea, label: 'Agriculture' },
-                    { src: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=2070&auto=format&fit=crop', label: 'Construction' },
-                    { src: contentImages.solarInstallation, label: 'Renewable Energy' },
+                    { src: contentImages.mining2, label: t('mining') },
+                    { src: contentImages.shea, label: t('agriculture') },
+                    { src: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=2070&auto=format&fit=crop', label: t('construction') },
+                    { src: contentImages.solarInstallation, label: t('renewables') },
                   ].map((item, i) => (
                     <div
                       key={listKey(['services-collage', item.label])}

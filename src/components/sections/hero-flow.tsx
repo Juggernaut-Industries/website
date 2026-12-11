@@ -1,10 +1,11 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { heroContent, stats } from '@/config/site';
+import { getHeroContent, getStats } from '@/config/site';
 import { listKey } from '@/lib/list-key';
 import { ChevronDown, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
@@ -23,6 +24,7 @@ const heroImages = [
 ];
 
 export function HeroFlow({ className }: HeroFlowProps) {
+  const t = useTranslations('Hero');
   const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export function HeroFlow({ className }: HeroFlowProps) {
           <Image
             key={image.src}
             src={image}
-            alt="Juggernaut Industries Background"
+            alt={t('backgroundImage')}
             fill
             sizes="100vw"
             className={cn(
@@ -71,6 +73,10 @@ export function HeroFlow({ className }: HeroFlowProps) {
 }
 
 export function HeroIntroPanel() {
+  const t = useTranslations('Hero');
+  const site = useTranslations('SiteData');
+  const heroContent = getHeroContent(site);
+  const stats = getStats(site);
   return (
     <section className="relative overflow-hidden bg-deep-navy py-12 md:py-16">
       <div className="container-jil space-y-8">
@@ -109,7 +115,7 @@ export function HeroIntroPanel() {
               className="inline-flex items-center gap-2 px-6 py-3 bg-industrial-gold text-near-black font-heading text-xs tracking-[0.1em] uppercase rounded-xl btn-animated relative z-1 overflow-hidden after:bg-steel-blue hover:text-off-white transition-colors"
             >
               {heroContent.cta.primary.label}
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="rtl:-scale-x-100 w-4 h-4" />
             </Link>
           </motion.div>
         </div>
@@ -124,7 +130,7 @@ export function HeroIntroPanel() {
           >
             <div className="flex items-center gap-2 px-4">
               <span className="font-heading text-xs tracking-[0.15em] uppercase text-mid-gray">
-                Scroll to Explore
+                {t('scroll')}
               </span>
               <ChevronDown className="w-4 h-4 text-mid-gray" />
             </div>
@@ -154,9 +160,9 @@ export function HeroIntroPanel() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
-                  className={`text-center px-4 ${index < stats.length - 1 ? 'md:border-r md:border-white/10' : ''}`}
+                  className={`text-center px-4 ${index < stats.length - 1 ? 'md:border-e md:border-white/10' : ''}`}
                 >
-                  <div className="font-display text-3xl md:text-4xl lg:text-5xl font-semibold text-industrial-gold leading-none">
+                  <div dir="ltr" className="font-display text-3xl md:text-4xl lg:text-5xl font-semibold text-industrial-gold leading-none">
                     {stat.value}
                     <span className="text-2xl md:text-3xl">{stat.suffix}</span>
                   </div>

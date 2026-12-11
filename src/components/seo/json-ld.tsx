@@ -1,4 +1,8 @@
+import { useTranslations } from 'next-intl';
+
 export function OrganizationJsonLd() {
+  const t = useTranslations('Metadata');
+  const sectors = useTranslations('Contact');
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -7,8 +11,7 @@ export function OrganizationJsonLd() {
     url: 'https://juggernautind.com',
     logo: 'https://juggernautind.com/logo.png',
     foundingDate: '2006',
-    description:
-      'Juggernaut Industries Limited (JIL) - A Nigerian company delivering quality services across Mining, Agriculture & Agro-Processing, Construction, and Renewable Energy since 2006.',
+    description: t('home.description'),
     address: {
       '@type': 'PostalAddress',
       streetAddress: '3 Wiser Estate, Off Regent School Road',
@@ -30,10 +33,10 @@ export function OrganizationJsonLd() {
       name: 'Nigeria',
     },
     knowsAbout: [
-      'Mining & Exploration',
-      'Agriculture & Agro-Processing',
-      'Construction',
-      'Renewable Energy',
+      sectors('mining'),
+      sectors('agriculture'),
+      sectors('construction'),
+      sectors('renewables'),
     ],
   };
 

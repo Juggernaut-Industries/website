@@ -1,17 +1,17 @@
-'use client';
-
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { cn } from '@/lib/utils';
-import { siteConfig, navigation } from '@/config/site';
-import { StackedHeading } from '@/components/ui/stacked-heading';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { siteConfig, getNavigation } from '@/config/site';
 import { GoldDot } from '@/components/ui/gold-dot';
-import { ScrollReveal, StaggerReveal, StaggerItem } from '@/components/animations/scroll-reveal';
-import { Facebook, Twitter, Linkedin, Instagram, Mail, Phone, MapPin } from 'lucide-react';
+import { ScrollReveal } from '@/components/animations/scroll-reveal';
+import { ExternalLink, Mail, Phone, MapPin } from 'lucide-react';
 import Image from 'next/image';
-import { CTASection } from '../sections';
+import { CTASection } from '../sections/cta-section';
+import { LanguageSwitcher } from './language-switcher';
 
 export function Footer() {
+  const t = useTranslations('Footer');
+  const site = useTranslations('SiteData');
+  const navigation = getNavigation(site);
   const currentYear = new Date().getFullYear();
 
   return (
@@ -21,7 +21,7 @@ export function Footer() {
     <footer className="bg-near-black relative overflow-hidden">
       {/* Large Background Text */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-        <span className="font-display text-[20vw] font-bold text-white/[0.02] uppercase whitespace-nowrap select-none">
+        <span aria-hidden="true" className="font-display text-[20vw] font-bold text-white/[0.02] uppercase whitespace-nowrap select-none">
           JUGGERNAUT
         </span>
       </div>
@@ -39,7 +39,7 @@ export function Footer() {
                 <div className="relative w-10 h-10 md:w-12 md:h-12">
                   <Image
                     src="/logo.png"
-                    alt="Juggernaut Industries Logo"
+                    alt={t('logo')}
                     fill
                     className="object-contain"
                     priority
@@ -58,7 +58,7 @@ export function Footer() {
 
 
               <p className="text-body-sm text-mid-gray mb-6 mt-6 max-w-xs">
-                {siteConfig.description.slice(0, 150)}...
+                {site('description')}
               </p>
 
               {/* Social Links */}
@@ -68,10 +68,9 @@ export function Footer() {
                     href={siteConfig.social.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 text-mid-gray hover:text-industrial-gold transition-colors"
-                    aria-label="LinkedIn"
+                    className="inline-flex items-center gap-2 text-body-sm text-mid-gray hover:text-industrial-gold transition-colors"
                   >
-                    <Linkedin className="w-5 h-5" />
+                    LinkedIn <ExternalLink aria-hidden="true" className="size-3.5" />
                   </a>
                 )}
                 {/* <a
@@ -100,7 +99,7 @@ export function Footer() {
 
             {/* Quick Links */}
             <ScrollReveal animation="fadeUp" delay={0.1}>
-              <h4 className="text-heading-sm text-off-white mb-6">Quick Links</h4>
+              <h4 className="text-heading-sm text-off-white mb-6">{t('quickLinks')}</h4>
               <ul className="space-y-3">
                 {navigation.footer.company.map((item) => (
                   <li key={item.href}>
@@ -118,7 +117,7 @@ export function Footer() {
 
             {/* Services */}
             <ScrollReveal animation="fadeUp" delay={0.2}>
-              <h4 className="text-heading-sm text-off-white mb-6">Our Services</h4>
+              <h4 className="text-heading-sm text-off-white mb-6">{t('services')}</h4>
               <ul className="space-y-3">
                 {navigation.footer.services.map((item) => (
                   <li key={item.href}>
@@ -136,7 +135,7 @@ export function Footer() {
 
             {/* Contact Info */}
             <ScrollReveal animation="fadeUp" delay={0.3}>
-              <h4 className="text-heading-sm text-off-white mb-6">Contact Us</h4>
+              <h4 className="text-heading-sm text-off-white mb-6">{t('contact')}</h4>
               <ul className="space-y-4">
                 <li>
                   <a
@@ -144,7 +143,7 @@ export function Footer() {
                     className="flex items-start gap-3 text-body-sm text-mid-gray hover:text-industrial-gold transition-colors"
                   >
                     <Mail className="w-4 h-4 mt-1 flex-shrink-0" />
-                    {siteConfig.contact.email}
+                    <bdi>{siteConfig.contact.email}</bdi>
                   </a>
                 </li>
                 <li>
@@ -153,13 +152,13 @@ export function Footer() {
                     className="flex items-start gap-3 text-body-sm text-mid-gray hover:text-industrial-gold transition-colors"
                   >
                     <Phone className="w-4 h-4 mt-1 flex-shrink-0" />
-                    {siteConfig.contact.phone}
+                    <bdi dir="ltr">{siteConfig.contact.phone}</bdi>
                   </a>
                 </li>
                 <li>
                   <div className="flex items-start gap-3 text-body-sm text-mid-gray">
                     <MapPin className="w-4 h-4 mt-1 flex-shrink-0" />
-                    <span>{siteConfig.location.full}</span>
+                    <span>{site('fullAddress')}</span>
                   </div>
                 </li>
               </ul>
@@ -172,10 +171,10 @@ export function Footer() {
           <div className="container-jil py-6">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
               <p className="text-body-sm text-mid-gray">
-                &copy; {currentYear} {siteConfig.name}. All rights reserved.
+                {t('copyright', { year: String(currentYear), company: siteConfig.name })}
               </p>
 
-              <div className="flex items-center gap-6">
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
                 {navigation.footer.legal.map((item) => (
                   <Link
                     key={item.href}
@@ -185,6 +184,7 @@ export function Footer() {
                     {item.label}
                   </Link>
                 ))}
+                <LanguageSwitcher />
               </div>
             </div>
           </div>

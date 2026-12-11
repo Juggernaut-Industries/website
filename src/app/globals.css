@@ -792,3 +792,13 @@
     background-color: rgba(255, 255, 255, 0.08);
   }
 }
+
+:lang(ar) body {
+  --font-display: var(--font-arabic), system-ui, sans-serif;
+  --font-heading: var(--font-arabic), system-ui, sans-serif;
+  --font-body: var(--font-arabic), system-ui, sans-serif;
+}
+
+:dir(rtl) :is(.font-heading, .font-display) {
+  letter-spacing: normal;
+}

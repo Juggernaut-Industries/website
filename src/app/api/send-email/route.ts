@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { hasLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { localeHeader, routing } from '@/i18n/routing';
 import { 
   sendContactFormEmail, 
   sendCareerApplicationEmail, 
@@ -8,12 +11,15 @@ import {
 } from '@/lib/email';
 
 export async function POST(request: NextRequest) {
+  const requested = request.headers.get(localeHeader);
+  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
+  const t = await getTranslations({ locale, namespace: 'Forms' });
+
   try {
     const contentType = request.headers.get('content-type') || '';
 
     // ─── Career form (multipart/form-data with file upload) ───
     if (contentType.includes('multipart/form-data')) {
-      // ... (rest of the career form logic remains the same)
       const formData = await request.formData();
 
       const firstName = formData.get('firstName') as string;
@@ -31,7 +37,7 @@ export async function POST(request: NextRequest) {
       // Validate required fields
       if (!firstName || !lastName || !email || !phone || !position || !message) {
         return NextResponse.json(
-          { error: 'Missing required fields.' },
+          { error: t('required') },
           { status: 400 }
         );
       }
@@ -39,7 +45,7 @@ export async function POST(request: NextRequest) {
       // Validate email format
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return NextResponse.json(
-          { error: 'Invalid email format.' },
+          { error: t('invalidEmail') },
           { status: 400 }
         );
       }
@@ -62,16 +68,16 @@ export async function POST(request: NextRequest) {
 
       if (!sent) {
         return NextResponse.json(
-          { error: 'Failed to send application. Please try again later.' },
+          { error: t('careerError') },
           { status: 500 }
         );
       }
 
       // Send confirmation to applicant
-      await sendCareerConfirmationEmail(email, firstName, position);
+      await sendCareerConfirmationEmail(email, firstName, position, locale);
 
       return NextResponse.json(
-        { success: true, message: 'Your application has been submitted successfully!' },
+        { success: true, message: t('careerSuccess') },
         { status: 200 }
       );
     }
@@ -84,29 +90,29 @@ export async function POST(request: NextRequest) {
     if (formType === 'newsletter') {
       if (!email) {
         return NextResponse.json(
-          { error: 'Email is required for subscription.' },
+          { error: t('newsletterEmailRequired') },
           { status: 400 }
         );
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return NextResponse.json(
-          { error: 'Invalid email format.' },
+          { error: t('invalidEmail') },
           { status: 400 }
         );
       }
 
-      const sent = await sendNewsletterSubscriptionEmail(email);
+      const sent = await sendNewsletterSubscriptionEmail(email, locale);
 
       if (!sent) {
         return NextResponse.json(
-          { error: 'Failed to subscribe. Please try again later.' },
+          { error: t('newsletterError') },
           { status: 500 }
         );
       }
 
       return NextResponse.json(
-        { success: true, message: 'Thank you for subscribing to our newsletter!' },
+        { success: true, message: t('newsletterSuccess') },
         { status: 200 }
       );
     }
@@ -114,14 +120,14 @@ export async function POST(request: NextRequest) {
     // Handle Contact Form (Default)
     if (!name || !email || !message) {
       return NextResponse.json(
-        { error: 'Missing required fields: name, email, and message.' },
+        { error: t('contactRequired') },
         { status: 400 }
       );
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
-        { error: 'Invalid email format.' },
+        { error: t('invalidEmail') },
         { status: 400 }
       );
     }
@@ -130,22 +136,22 @@ export async function POST(request: NextRequest) {
 
     if (!sent) {
       return NextResponse.json(
-        { error: 'Failed to send message. Please try again later.' },
+        { error: t('contactError') },
         { status: 500 }
       );
     }
 
     // Send confirmation to user
-    await sendContactConfirmationEmail(email, name);
+    await sendContactConfirmationEmail(email, name, locale);
 
     return NextResponse.json(
-      { success: true, message: 'Your message has been sent successfully! We\'ll get back to you soon.' },
+      { success: true, message: t('contactSuccess') },
       { status: 200 }
     );
   } catch (error) {
     console.error('Email API error:', error);
     return NextResponse.json(
-      { error: 'Internal server error. Please try again later.' },
+      { error: t('serverError') },
       { status: 500 }
     );
   }

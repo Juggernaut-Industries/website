@@ -1,12 +1,13 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import type { StaticImageData } from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { ArrowRight, Calendar } from 'lucide-react';
-import { formatNewsDate } from '@/config/news';
+import { formatNewsDate } from '@/i18n/date';
 
 export interface NewsCardProps {
   id: string;
@@ -23,13 +24,14 @@ export interface NewsCardProps {
 export function NewsCard({
   title,
   excerpt,
-  category,
   date,
   image,
   href,
   featured = false,
   className,
 }: NewsCardProps) {
+  const t = useTranslations('NewsCard');
+  const locale = useLocale();
   return (
     <Link href={href} className={cn('group block h-full', className)}>
       <motion.div
@@ -59,7 +61,7 @@ export function NewsCard({
           {/* Meta Info */}
           <div className="flex items-center gap-2 mb-3 text-xs text-steel-blue">
             <Calendar className="w-3.5 h-3.5" />
-            <span>{formatNewsDate(date)}</span>
+            <span>{formatNewsDate(date, locale)}</span>
           </div>
 
           {/* Title */}
@@ -79,8 +81,8 @@ export function NewsCard({
 
           {/* Read More Link */}
           <div className="inline-flex items-center gap-2 font-heading text-xs tracking-[0.1em] uppercase text-industrial-gold group-hover:gap-3 transition-all duration-300">
-            Read More
-            <ArrowRight className="w-4 h-4" />
+            {t('readMore')}
+            <ArrowRight className="rtl:-scale-x-100 w-4 h-4" />
           </div>
         </div>
 
@@ -100,6 +102,7 @@ export function NewsCardCompact({
   href,
   className,
 }: Omit<NewsCardProps, 'excerpt'>) {
+  const locale = useLocale();
   return (
     <Link href={href} className={cn('group block', className)}>
       <div className="flex gap-4 p-4 rounded-xl bg-white/30 backdrop-blur-xl border border-white/50 hover:bg-white/50 transition-all duration-300">
@@ -116,7 +119,7 @@ export function NewsCardCompact({
           <h4 className="font-heading text-sm font-semibold text-deep-navy line-clamp-2 mb-1 group-hover:text-industrial-gold transition-colors">
             {title}
           </h4>
-          <p className="text-xs text-steel-blue">{formatNewsDate(date)}</p>
+          <p className="text-xs text-steel-blue">{formatNewsDate(date, locale)}</p>
         </div>
       </div>
     </Link>
